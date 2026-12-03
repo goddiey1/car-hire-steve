@@ -1,4 +1,4 @@
-# Godfrey Hire
+# STEVE Hire
 
 Marketing site for Godfrey Hire, offering car hire and airport-transfer enquiries in Nairobi. It is a statically generated Next.js application and uses Web3Forms for lead delivery.
 
