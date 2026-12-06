@@ -12,6 +12,7 @@ Location: CBD, Nairobi, Kenya
 Policies:
 - International Clients: We welcome clients from all over the world. Prices are listed in USD.
 - Airport Transfers: We offer reliable airport pickups from JKIA and Wilson Airport straight to your hotel or venue.
+- Delivery Outside Nairobi: For pickup locations outside Nairobi, clients are required to pay for round-trip fuel (to and from Nairobi) and a driver delivery fee based on the distance from Nairobi. Exact charges are calculated and confirmed directly after agreeing on the booking, not in-app.
 - No Hidden Fees: What you see is what you pay. Clear daily rates with no surprises.
 - Quality Guaranteed: Every car is serviced and cleaned before handover. We don't compromise.
 - Instant Response: Message us on WhatsApp and get a reply within 5 minutes, guaranteed.

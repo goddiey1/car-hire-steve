@@ -28,6 +28,11 @@ export const faqItems = [
       "Yes. Our fleet includes purpose-built 4WD Toyota Prado TX and Land Cruiser safari vehicles equipped with high ground clearance, all-terrain tires, and heavy-duty suspension specifically maintained for the rough terrains of Masai Mara, Amboseli, Samburu, and Tsavo.",
   },
   {
+    question: "Can you deliver a rental car to a pickup location outside Nairobi?",
+    answer:
+      "Yes. If you need your vehicle delivered to a pickup location outside Nairobi, you will be required to cover round-trip fuel (to and from Nairobi) as well as a driver delivery fee, based on the distance from Nairobi. This fee is not calculated automatically on the website—our team will calculate and confirm the exact amount with you after we agree on your booking.",
+  },
+  {
     question: "Do you offer long-term car hire and corporate discounts in Nairobi?",
     answer:
       "Yes. We provide flexible weekly and monthly long-term car rental packages with discounted corporate rates, scheduled routine maintenance, and complimentary replacement vehicles in Nairobi and across Kenya.",

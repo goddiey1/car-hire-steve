@@ -51,7 +51,10 @@ const sections = [
   },
   {
     title: "Extras",
-    items: ["Chauffeur service is available (driver only)."],
+    items: [
+      "Chauffeur service is available (driver only).",
+      "For vehicle deliveries to a pickup location outside Nairobi, the hirer is required to pay for round-trip fuel (to and from Nairobi) and a driver delivery fee, calculated based on the distance from Nairobi. These charges are confirmed and agreed upon with the company upon booking.",
+    ],
   },
 ];
 

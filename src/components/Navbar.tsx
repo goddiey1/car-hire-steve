@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Menu, X, Phone, Clock, ChevronDown, Home } from "lucide-react";
+import { Menu, X, Phone, Clock, ChevronDown, Home, FileText } from "lucide-react";
 import { siteConfig } from "@/lib/site";
 import { useCurrency, Currency } from "./CurrencyProvider";
 
@@ -197,6 +197,15 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <a
+              href="/Stevinson_Rental_Contract.pdf"
+              download="Stevinson_Adventure_Safari_Contract.pdf"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 text-sm font-semibold text-[#2b3524] px-3 py-4 border-b border-neutral-50 hover:bg-neutral-50"
+            >
+              <FileText className="w-4 h-4 text-[#d66b44] shrink-0" />
+              <span>Download Rental Contract</span>
+            </a>
             <a
               href={`https://wa.me/${siteConfig.whatsapp}`}
               className="w-full text-center px-5 py-3 mt-4 bg-[#25D366] text-white font-bold rounded flex items-center justify-center gap-2"

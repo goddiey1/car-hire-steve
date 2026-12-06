@@ -228,6 +228,11 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
                 </div>
               </div>
 
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/70 rounded-xl px-3 py-2">
+                <span className="font-semibold text-neutral-700 dark:text-neutral-200">Delivery outside Nairobi:</span>{" "}
+                Round-trip fuel (to and from Nairobi) and a distance-based driver fee apply. We&apos;ll calculate and confirm this with you after agreeing on your booking.
+              </p>
+
               <div className="space-y-1.5 pb-2">
                 <label htmlFor="booking-driver" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Driving Option</label>
                 <div className="relative">

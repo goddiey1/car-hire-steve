@@ -230,6 +230,7 @@ export default function TransferForm() {
                   <option>Self-Pickup (Office)</option>
                   <option>Deliver to My Hotel</option>
                   <option>Deliver to Airport</option>
+                  <option>Deliver Outside Nairobi (Custom Location)</option>
                 </select>
                 <p className="text-[10px] text-neutral-400 mt-0.5 sm:mt-1">Convenient handover</p>
               </div>
@@ -251,6 +252,7 @@ export default function TransferForm() {
                   <option>Nairobi Hotel</option>
                   <option>J.K.I.A Airport</option>
                   <option>Wilson Airport</option>
+                  <option>Outside Nairobi (Custom Location)</option>
                 </select>
                 <p className="text-[10px] text-neutral-400 mt-0.5 sm:mt-1">Meet & Greet included</p>
               </div>
@@ -337,7 +339,7 @@ export default function TransferForm() {
                     <span className="text-base sm:text-lg font-serif font-bold text-[#2b3524]">Check Fleet Section</span>
                   </div>
                   <p className="text-[10px] sm:text-xs text-neutral-500 mt-0.5 sm:mt-1 leading-snug sm:leading-relaxed">
-                    View fleet below for daily rates. Comprehensive insurance and 24/7 roadside assistance included.
+                    View fleet below for daily rates. Comprehensive insurance and 24/7 roadside assistance included. For deliveries outside Nairobi, round-trip fuel and a distance-based driver fee are calculated and confirmed after booking.
                   </p>
                 </>
               ) : (
@@ -347,7 +349,7 @@ export default function TransferForm() {
                     <span className="text-base sm:text-lg font-serif font-bold text-[#2b3524]">Custom Quote</span>
                   </div>
                   <p className="text-[10px] sm:text-xs text-neutral-500 mt-0.5 sm:mt-1 leading-snug sm:leading-relaxed">
-                    Chauffeur & guide rates depend on itinerary. Contact us for a personalized package.
+                    Chauffeur & guide rates depend on itinerary. For pickups outside Nairobi, round-trip fuel and a distance-based driver fee are calculated and confirmed after booking.
                   </p>
                 </>
               )}
