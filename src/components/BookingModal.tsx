@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { X, Calendar, MapPin, Plane, Send, MessageCircle, User, Mail, UserCheck } from "lucide-react";
-import { siteConfig } from "@/lib/site";
+import { X, Calendar, MapPin, Plane, Send, MessageCircle, User, Mail, UserCheck, Fuel, CheckCircle2 } from "lucide-react";
+import { siteConfig, kenyaPickupLocations, CUSTOM_LOCATION_OPTION } from "@/lib/site";
 import { submitEnquiry } from "@/lib/submit-enquiry";
 
 interface BookingModalProps {
@@ -30,7 +30,8 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
     email: "",
     pickupDate: "",
     returnDate: "",
-    location: "JKIA Airport",
+    location: "J.K.I.A Airport (Nairobi)",
+    customLocation: "",
     flightNumber: "",
     driverOption: "Self-Drive",
     website: "",
@@ -85,6 +86,10 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
     };
   }, [handleClose, isOpen]);
 
+  const isNairobiLocation =
+    formData.location !== CUSTOM_LOCATION_OPTION &&
+    formData.location.toLowerCase().includes("nairobi");
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -98,6 +103,11 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
       return;
     }
 
+    const resolvedLocation =
+      formData.location === CUSTOM_LOCATION_OPTION
+        ? formData.customLocation.trim() || "Custom Location"
+        : formData.location;
+
     setIsSubmitting(true);
     try {
       await submitEnquiry(`New inquiry: ${carBrand} ${carModel}`, {
@@ -105,7 +115,7 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
         email: formData.email,
         pickupDate: formData.pickupDate,
         returnDate: formData.returnDate,
-        location: formData.location,
+        location: resolvedLocation,
         flightNumber: formData.flightNumber,
         driverOption: formData.driverOption,
         car: `${carBrand} ${carModel}`,
@@ -122,7 +132,11 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
 
   const handleWhatsApp = () => {
     if (!siteConfig.whatsapp) return;
-    const text = `Hello Stevinson Adventure Safari! I just sent a booking request via email and want a fast response.\n\n*Car:* ${carBrand} ${carModel}\n*Driver Option:* ${formData.driverOption}\n*From:* ${formData.pickupDate}\n*To:* ${formData.returnDate}\n*Location:* ${formData.location}\n*Flight:* ${formData.flightNumber || "N/A"}`;
+    const resolvedLocation =
+      formData.location === CUSTOM_LOCATION_OPTION
+        ? formData.customLocation.trim() || "Custom Location"
+        : formData.location;
+    const text = `Hello Stevinson Adventure Safari! I just sent a booking request via email and want a fast response.\n\n*Car:* ${carBrand} ${carModel}\n*Driver Option:* ${formData.driverOption}\n*From:* ${formData.pickupDate}\n*To:* ${formData.returnDate}\n*Location:* ${resolvedLocation}\n*Flight:* ${formData.flightNumber || "N/A"}`;
     window.open(`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     handleClose();
   };
@@ -213,11 +227,27 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="booking-location" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Location</label>
+                  <label htmlFor="booking-location" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Pickup Location</label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" aria-hidden="true" />
-                    <input id="booking-location" required type="text" name="location" value={formData.location} onChange={handleChange} className="w-full pl-9 pr-3 py-3 sm:py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-base sm:text-sm" />
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" aria-hidden="true" />
+                    <select id="booking-location" required name="location" value={formData.location} onChange={handleChange} className="w-full pl-9 pr-3 py-3 sm:py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 focus:ring-2 focus:ring-blue-500 outline-none text-base sm:text-sm">
+                      {kenyaPickupLocations.map((loc) => (
+                        <option key={loc} value={loc}>{loc}</option>
+                      ))}
+                      <option value={CUSTOM_LOCATION_OPTION}>{CUSTOM_LOCATION_OPTION}</option>
+                    </select>
                   </div>
+                  {formData.location === CUSTOM_LOCATION_OPTION && (
+                    <input
+                      type="text"
+                      name="customLocation"
+                      required
+                      value={formData.customLocation}
+                      onChange={handleChange}
+                      placeholder="Type town, hotel, or address..."
+                      className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-base sm:text-sm"
+                    />
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="booking-flight" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Flight No. (Optional)</label>
@@ -228,10 +258,42 @@ export default function BookingModal({ isOpen, onClose, carBrand, carModel, pric
                 </div>
               </div>
 
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/70 rounded-xl px-3 py-2">
-                <span className="font-semibold text-neutral-700 dark:text-neutral-200">Delivery outside Nairobi:</span>{" "}
-                Round-trip fuel (to and from Nairobi) and a distance-based driver fee apply. We&apos;ll calculate and confirm this with you after agreeing on your booking.
-              </p>
+              <div
+                className={`rounded-xl border p-3.5 transition-colors ${
+                  isNairobiLocation
+                    ? "border-emerald-200/80 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/30"
+                    : "border-amber-300/80 bg-amber-50/70 dark:border-amber-800/60 dark:bg-amber-950/30"
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  {isNairobiLocation ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  ) : (
+                    <Fuel className="w-4 h-4 text-[#d66b44] shrink-0 mt-0.5" aria-hidden="true" />
+                  )}
+                  <div className="space-y-1 text-xs leading-relaxed">
+                    <p className="font-semibold text-neutral-900 dark:text-white">
+                      {isNairobiLocation
+                        ? "Nairobi Pickup — Standard Handover"
+                        : "Outside-Nairobi Delivery Fee Applies"}
+                    </p>
+                    {isNairobiLocation ? (
+                      <p className="text-neutral-600 dark:text-neutral-300">
+                        Standard handover within Nairobi. Need delivery outside Nairobi? Select a town above or choose Custom Location — round-trip fuel and a distance-based driver fee are confirmed after booking.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-neutral-700 dark:text-neutral-200">
+                          Deliveries outside Nairobi require <strong>round-trip fuel</strong> (to &amp; from Nairobi) plus a <strong>distance-based driver fee</strong>.
+                        </p>
+                        <p className="text-neutral-500 dark:text-neutral-400">
+                          Not calculated in-app — our team will confirm the exact amount with you after agreeing on your booking.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
 
               <div className="space-y-1.5 pb-2">
                 <label htmlFor="booking-driver" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Driving Option</label>

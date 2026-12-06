@@ -23,10 +23,12 @@ import {
   Info,
   AlertCircle,
   Check,
+  MapPin,
+  Fuel,
 } from "lucide-react";
 import SignaturePad from "@/components/SignaturePad";
 import DocumentUploadCard, { UploadedDoc } from "@/components/DocumentUploadCard";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, kenyaPickupLocations, CUSTOM_LOCATION_OPTION } from "@/lib/site";
 
 type ServiceType = "self-drive" | "transfer" | "chauffeur";
 
@@ -120,6 +122,8 @@ export default function CheckInForm() {
     vehicle: "Toyota Prado TX (4x4 Expedition)",
     rentalStartDate: "",
     rentalEndDate: "",
+    pickupLocation: "J.K.I.A Airport (Nairobi)",
+    customPickupLocation: "",
     flightOrLocation: "",
     bookingRef: "",
     notes: "",
@@ -141,6 +145,16 @@ export default function CheckInForm() {
 
   // Helper flags
   const isSelfDrive = serviceType === "self-drive";
+  const resolvedPickupLocation =
+    formData.pickupLocation === CUSTOM_LOCATION_OPTION
+      ? formData.customPickupLocation.trim() || "Custom Location (Outside Nairobi)"
+      : formData.pickupLocation;
+  const isNairobiPickup =
+    formData.pickupLocation !== CUSTOM_LOCATION_OPTION &&
+    formData.pickupLocation.toLowerCase().includes("nairobi");
+  const combinedPickupDisplay = formData.flightOrLocation.trim()
+    ? `${resolvedPickupLocation} (${formData.flightOrLocation.trim()})`
+    : resolvedPickupLocation;
 
   // Strict Field Validation Computations
   const fullNameError = touched.fullName ? validateFullName(formData.fullName) : null;
@@ -233,7 +247,7 @@ export default function CheckInForm() {
         nationality: formData.nationality,
         vehicle: formData.vehicle,
         rentalDates: `${formData.rentalStartDate} to ${formData.rentalEndDate || "TBD"}`,
-        bookingRef: formData.bookingRef || formData.flightOrLocation || "Online Check-In",
+        bookingRef: formData.bookingRef || combinedPickupDisplay || "Online Check-In",
         licenseFront: licenseFront?.base64,
         licenseBack: licenseBack?.base64,
         passportDoc: passportDoc?.base64,
@@ -282,7 +296,7 @@ export default function CheckInForm() {
         ? "Chauffeured Safari"
         : "Self-Drive 4x4";
 
-    const text = `Hello Stevinson Adventure Safari! I have completed my Online Check-In.\n\n*Reference:* ${confirmationCode}\n*Service:* ${serviceLabel}\n*Name:* ${formData.fullName}\n*Vehicle:* ${formData.vehicle}\n*Dates:* ${formData.rentalStartDate} to ${formData.rentalEndDate || "TBD"}\n*Pickup/Flight:* ${formData.flightOrLocation || "JKIA Airport"}\n\nMy details, identification, and signed agreement are submitted.`;
+    const text = `Hello Stevinson Adventure Safari! I have completed my Online Check-In.\n\n*Reference:* ${confirmationCode}\n*Service:* ${serviceLabel}\n*Name:* ${formData.fullName}\n*Vehicle:* ${formData.vehicle}\n*Dates:* ${formData.rentalStartDate} to ${formData.rentalEndDate || "TBD"}\n*Pickup/Flight:* ${combinedPickupDisplay}\n\nMy details, identification, and signed agreement are submitted.`;
     const url = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -391,7 +405,7 @@ export default function CheckInForm() {
       ctx.fillText("PICKUP / FLIGHT", 640, 430);
       ctx.fillStyle = "#111827";
       ctx.font = "bold 22px sans-serif";
-      ctx.fillText(formData.flightOrLocation || "J.K.I.A Terminal (To be coordinated)", 640, 465);
+      ctx.fillText(combinedPickupDisplay, 640, 465);
 
       // Verification Box
       ctx.fillStyle = "#fbfaf8";
@@ -856,20 +870,85 @@ export default function CheckInForm() {
                 )}
               </div>
 
-              {/* Flight No. or Pickup */}
-              <div className="space-y-1 sm:col-span-2">
+              {/* Pickup Location across Kenya + Flight / Exact Address */}
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#2b3524] uppercase tracking-wider flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#d66b44]" />
+                  <span>Pickup Location *</span>
+                </label>
+                <select
+                  value={formData.pickupLocation}
+                  onChange={(e) => setFormData({ ...formData, pickupLocation: e.target.value })}
+                  className="w-full px-3.5 py-3 sm:py-2.5 rounded-lg border border-neutral-300 bg-white focus:border-[#d66b44] focus:ring-2 focus:ring-[#d66b44]/20 outline-none text-base sm:text-sm font-semibold text-[#2b3524]"
+                >
+                  {kenyaPickupLocations.map((loc) => (
+                    <option key={loc} value={loc} className="bg-white text-[#2b3524]">
+                      {loc}
+                    </option>
+                  ))}
+                  <option value={CUSTOM_LOCATION_OPTION} className="bg-white text-[#2b3524]">
+                    {CUSTOM_LOCATION_OPTION}
+                  </option>
+                </select>
+                {formData.pickupLocation === CUSTOM_LOCATION_OPTION ? (
+                  <input
+                    type="text"
+                    placeholder="Type town, hotel, airstrip, or address..."
+                    value={formData.customPickupLocation}
+                    onChange={(e) => setFormData({ ...formData, customPickupLocation: e.target.value })}
+                    className="mt-2 w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:border-[#d66b44] focus:ring-2 focus:ring-[#d66b44]/20 outline-none text-sm font-semibold text-[#2b3524]"
+                  />
+                ) : (
+                  <p className="text-[10px] text-neutral-400 mt-1">Select across Kenya or choose custom to type in</p>
+                )}
+              </div>
+
+              <div className="space-y-1">
                 <label className="text-xs font-bold text-[#2b3524] uppercase tracking-wider flex items-center gap-1.5">
                   <Plane className="w-3.5 h-3.5 text-[#d66b44]" />
-                  <span>Flight Number or Airport Terminal / Hotel Pickup</span>
+                  <span>Flight No. / Terminal or Hotel (Optional)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. KQ 101 arriving J.K.I.A Terminal 1A or Serena Hotel Nairobi"
+                  placeholder="e.g. KQ 101 Terminal 1A or Serena Hotel"
                   value={formData.flightOrLocation}
                   onChange={(e) => setFormData({ ...formData, flightOrLocation: e.target.value })}
                   className="w-full px-3.5 py-3 sm:py-2.5 rounded-lg border border-neutral-300 focus:border-[#d66b44] focus:ring-2 focus:ring-[#d66b44]/20 outline-none text-base sm:text-sm font-semibold text-[#2b3524]"
                 />
-                <p className="text-[10px] text-neutral-400 mt-1">Live flight monitor active for seamless inside-terminal meet &amp; greet</p>
+                <p className="text-[10px] text-neutral-400 mt-1">Live flight monitor active for inside-terminal meet &amp; greet</p>
+              </div>
+
+              {/* Context-Aware Delivery Fee Notice */}
+              <div
+                className={`sm:col-span-2 rounded-xl border p-3.5 transition-colors ${
+                  isNairobiPickup
+                    ? "border-emerald-200 bg-emerald-50/70"
+                    : "border-amber-300 bg-amber-50/80"
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  {isNairobiPickup ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  ) : (
+                    <Fuel className="w-4 h-4 text-[#d66b44] shrink-0 mt-0.5" />
+                  )}
+                  <div className="space-y-0.5 text-xs leading-relaxed">
+                    <p className="font-bold text-[#2b3524]">
+                      {isNairobiPickup
+                        ? "Nairobi Pickup — Standard Handover"
+                        : "Outside-Nairobi Delivery Fee Applies"}
+                    </p>
+                    {isNairobiPickup ? (
+                      <p className="text-[#2b3524]/75">
+                        Standard handover within Nairobi. If you need delivery outside Nairobi, select your town above or choose Custom Location — round-trip fuel and a distance-based driver fee will be confirmed with you after booking.
+                      </p>
+                    ) : (
+                      <p className="text-[#2b3524]/80">
+                        Deliveries outside Nairobi require <strong>round-trip fuel</strong> (to &amp; from Nairobi) plus a <strong>distance-based driver fee</strong>. This is not calculated in-app — our team confirms the exact amount with you after agreeing on your booking.
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1061,6 +1140,9 @@ export default function CheckInForm() {
                   <p>
                     <strong>5. Fuel &amp; Traffic Fines:</strong> Vehicles are delivered full-to-full or matched level. Renter is responsible for official traffic fines incurred during the hire period.
                   </p>
+                  <p>
+                    <strong>6. Delivery Outside Nairobi:</strong> For vehicle deliveries to a pickup location outside Nairobi, the hirer is required to pay for round-trip fuel (to and from Nairobi) and a distance-based driver fee, confirmed with the company upon booking.
+                  </p>
                 </>
               ) : (
                 <>
@@ -1075,6 +1157,9 @@ export default function CheckInForm() {
                   </p>
                   <p>
                     <strong>4. Chauffeur Standards:</strong> Your assigned driver is licensed, professional, and knowledgeable on optimal expressway routing and Nairobi traffic.
+                  </p>
+                  <p>
+                    <strong>5. Pickups Outside Nairobi:</strong> For pickups outside Nairobi, round-trip fuel (to and from Nairobi) and a distance-based driver fee apply and are confirmed with the company upon booking.
                   </p>
                 </>
               )}
@@ -1256,7 +1341,7 @@ export default function CheckInForm() {
                     Flight / Pickup Location
                   </span>
                   <span className="font-semibold text-neutral-800 text-xs">
-                    {formData.flightOrLocation || "J.K.I.A Terminal (To be coordinated)"}
+                    {combinedPickupDisplay}
                   </span>
                 </div>
               </div>

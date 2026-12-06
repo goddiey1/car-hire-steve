@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plane, Calendar, Users, MapPin, MessageCircle, Mail, Car, User, Navigation, CheckCircle2 } from "lucide-react";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, kenyaPickupLocations, CUSTOM_LOCATION_OPTION } from "@/lib/site";
 
 import { useCurrency } from "./CurrencyProvider";
 
@@ -12,7 +12,9 @@ export default function TransferForm() {
   
   // Dummy form state for the visual
   const [formData, setFormData] = useState({
-    airport: "JKIA Terminal 1A",
+    airport: "J.K.I.A Terminal 1A/1E (VIP Desk)",
+    pickupLocation: "Nairobi City Center",
+    customPickupLocation: "",
     destination: "",
     date: "",
     endDate: "",
@@ -32,13 +34,18 @@ export default function TransferForm() {
   const handleWhatsApp = () => {
     if (!siteConfig.whatsapp) return;
     
+    const resolvedPickup =
+      formData.pickupLocation === CUSTOM_LOCATION_OPTION
+        ? formData.customPickupLocation.trim() || "Custom Location (TBD)"
+        : formData.pickupLocation;
+
     let text = "";
     if (activeTab === "airport") {
       text = `Hello Stevinson Adventure Safari! I'd like to reserve an airport transfer.\n\n*From:* ${formData.airport}\n*To:* ${formData.destination || "Nairobi City"}\n*Date:* ${formData.date}\n*Flight:* ${formData.flight || "TBD"}\n*Guests:* ${formData.guests}`;
     } else if (activeTab === "self-drive") {
-      text = `Hello Stevinson Adventure Safari! I'd like to inquire about a Self-Drive vehicle.\n\n*Vehicle:* ${formData.vehicle}\n*Dates:* ${formData.date} to ${formData.endDate}\n*Pickup:* ${formData.airport}\n*Delivery:* ${formData.delivery}`;
+      text = `Hello Stevinson Adventure Safari! I'd like to inquire about a Self-Drive vehicle.\n\n*Vehicle:* ${formData.vehicle}\n*Dates:* ${formData.date} to ${formData.endDate}\n*Pickup:* ${resolvedPickup}\n*Delivery:* ${formData.delivery}`;
     } else {
-      text = `Hello Stevinson Adventure Safari! I'd like to book a Chauffeured Safari Guide.\n\n*Vehicle:* ${formData.vehicle}\n*Dates:* ${formData.date} to ${formData.endDate}\n*Pickup:* ${formData.airport}\n*Itinerary:* ${formData.itinerary || "Not Decided"}`;
+      text = `Hello Stevinson Adventure Safari! I'd like to book a Chauffeured Safari Guide.\n\n*Vehicle:* ${formData.vehicle}\n*Dates:* ${formData.date} to ${formData.endDate}\n*Pickup:* ${resolvedPickup}\n*Itinerary:* ${formData.itinerary || "Not Decided"}`;
     }
     
     const whatsappUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`;
@@ -170,14 +177,26 @@ export default function TransferForm() {
                   <MapPin className="w-3 h-3 text-[#d66b44]" /> Starting Location
                 </label>
                 <select 
-                  className="w-full bg-transparent text-sm font-semibold text-[#2b3524] outline-none appearance-none cursor-pointer"
-                  onChange={(e) => setFormData({...formData, airport: e.target.value})}
+                  value={formData.pickupLocation}
+                  className="w-full bg-white text-sm font-semibold text-[#2b3524] outline-none cursor-pointer"
+                  onChange={(e) => setFormData({...formData, pickupLocation: e.target.value})}
                 >
-                  <option>Nairobi City Center</option>
-                  <option>J.K.I.A Airport</option>
-                  <option>Wilson Airport</option>
+                  {kenyaPickupLocations.map((loc) => (
+                    <option key={loc} value={loc} className="bg-white text-[#2b3524]">{loc}</option>
+                  ))}
+                  <option value={CUSTOM_LOCATION_OPTION} className="bg-white text-[#2b3524]">{CUSTOM_LOCATION_OPTION}</option>
                 </select>
-                <p className="text-[10px] text-neutral-400 mt-0.5 sm:mt-1">Where will you begin?</p>
+                {formData.pickupLocation === CUSTOM_LOCATION_OPTION ? (
+                  <input
+                    type="text"
+                    placeholder="Type town, hotel, or address..."
+                    value={formData.customPickupLocation}
+                    onChange={(e) => setFormData({...formData, customPickupLocation: e.target.value})}
+                    className="mt-1.5 w-full border-t border-neutral-200 pt-1.5 bg-transparent text-xs font-medium text-[#2b3524] placeholder:text-neutral-400 outline-none"
+                  />
+                ) : (
+                  <p className="text-[10px] text-neutral-400 mt-0.5 sm:mt-1">Select across Kenya or type custom</p>
+                )}
               </div>
 
               {/* Vehicle Type */}
@@ -246,15 +265,26 @@ export default function TransferForm() {
                   <MapPin className="w-3 h-3 text-[#d66b44]" /> Pickup Location
                 </label>
                 <select 
-                  className="w-full bg-transparent text-sm font-semibold text-[#2b3524] outline-none appearance-none cursor-pointer"
-                  onChange={(e) => setFormData({...formData, airport: e.target.value})}
+                  value={formData.pickupLocation}
+                  className="w-full bg-white text-sm font-semibold text-[#2b3524] outline-none cursor-pointer"
+                  onChange={(e) => setFormData({...formData, pickupLocation: e.target.value})}
                 >
-                  <option>Nairobi Hotel</option>
-                  <option>J.K.I.A Airport</option>
-                  <option>Wilson Airport</option>
-                  <option>Outside Nairobi (Custom Location)</option>
+                  {kenyaPickupLocations.map((loc) => (
+                    <option key={loc} value={loc} className="bg-white text-[#2b3524]">{loc}</option>
+                  ))}
+                  <option value={CUSTOM_LOCATION_OPTION} className="bg-white text-[#2b3524]">{CUSTOM_LOCATION_OPTION}</option>
                 </select>
-                <p className="text-[10px] text-neutral-400 mt-0.5 sm:mt-1">Meet & Greet included</p>
+                {formData.pickupLocation === CUSTOM_LOCATION_OPTION ? (
+                  <input
+                    type="text"
+                    placeholder="Type town, hotel, or address..."
+                    value={formData.customPickupLocation}
+                    onChange={(e) => setFormData({...formData, customPickupLocation: e.target.value})}
+                    className="mt-1.5 w-full border-t border-neutral-200 pt-1.5 bg-transparent text-xs font-medium text-[#2b3524] placeholder:text-neutral-400 outline-none"
+                  />
+                ) : (
+                  <p className="text-[10px] text-neutral-400 mt-0.5 sm:mt-1">Select across Kenya or type custom</p>
+                )}
               </div>
 
               {/* Vehicle Type */}

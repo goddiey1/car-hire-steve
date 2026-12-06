@@ -21,3 +21,26 @@ export const siteConfig = {
     googleMapsUrl: "https://www.google.com/maps/place/1%C2%B016'25.5%22S+36%C2%B049'35.9%22E/@-1.2737567,36.826639,17z",
   },
 } as const;
+
+export const CUSTOM_LOCATION_OPTION = "Other (Type Custom Location)";
+
+export const kenyaPickupLocations = [
+  "Nairobi City Center",
+  "J.K.I.A Airport (Nairobi)",
+  "Wilson Airport (Nairobi)",
+  "Nairobi Hotel / Residence",
+  "Nairobi SGR Terminus (Syokimau)",
+  "Mombasa (Moi Int'l Airport / City)",
+  "Mombasa SGR Terminus (Miritini)",
+  "Diani Beach / Ukunda",
+  "Malindi / Watamu",
+  "Kisumu (Airport / City)",
+  "Eldoret (Airport / City)",
+  "Nakuru",
+  "Naivasha",
+  "Nanyuki",
+  "Nyeri",
+  "Narok / Maasai Mara",
+  "Amboseli / Emali",
+  "Tsavo / Voi",
+] as const;
