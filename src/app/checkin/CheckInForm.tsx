@@ -453,7 +453,7 @@ export default function CheckInForm() {
           canvas.height - 90
         );
         ctx.fillText(
-          "Tel: +254 715 494 311 • Stevinsonadventure44@gmail.com",
+          `Tel: ${siteConfig.phone} • ${siteConfig.email}`,
           60,
           canvas.height - 60
         );
@@ -1419,7 +1419,7 @@ export default function CheckInForm() {
               {/* Printable Footer Notice */}
               <div className="border-t border-neutral-200 pt-2 text-[9px] text-neutral-400 text-center flex items-center justify-between">
                 <span>Stevinson Adventure Safari • Murang&apos;a Rd, Ngara, Nairobi</span>
-                <span>Tel: +254 715 494 311 • Stevinsonadventure44@gmail.com</span>
+                <span>Tel: {siteConfig.phone} • {siteConfig.email}</span>
               </div>
             </div>
 
